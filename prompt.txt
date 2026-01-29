@@ -1,0 +1,256 @@
+VS Code Extension – Contest-Style Collaborative DSA Rooms (Mock Judge)
+🔹 ROLE
+
+You are a senior VS Code Extension engineer.
+
+Build only the VS Code extension (client) for a contest-style collaborative DSA practice system, similar to LeetCode / Codeforces contests, but running inside VS Code.
+
+For now:
+
+Use mock questions
+
+Use mock test cases
+
+Execute user code locally using the system compiler/interpreter
+
+Design architecture so a remote judge can replace local execution later
+
+🔹 HARD CONSTRAINTS
+
+❌ DO NOT implement backend logic
+
+❌ DO NOT scrape coding platforms
+
+❌ DO NOT change folder structure
+
+✅ Use local code execution for testing
+
+✅ Contest-style run & verdict
+
+✅ Backend-ready design
+
+🔹 TECH STACK (EXTENSION ONLY)
+
+TypeScript
+
+VS Code Extension API
+
+VS Code Webview API
+
+Node.js child_process (local execution)
+
+Ably Realtime (room sync only)
+
+🔹 REQUIRED FOLDER STRUCTURE (DO NOT CHANGE)
+Extension
+src/
+ ├── extension.ts
+ ├── commands/
+ │    ├── createRoom.ts
+ │    └── joinRoom.ts
+ ├── webview/
+ │    ├── index.html
+ │    ├── app.js
+ │    └── styles.css
+
+🔹 CONTEST-STYLE FUNCTIONALITY
+What the extension must support
+
+✅ Open a coding question
+✅ User writes solution in VS Code editor
+✅ Click Run Code
+✅ Code runs against all test cases
+✅ Show results like:
+
+Accepted
+
+Wrong Answer
+
+Runtime Error
+
+Time Limit Exceeded (basic timeout)
+
+🔹 MOCK QUESTION + TEST CASE MODEL
+{
+  id: string,
+  title: string,
+  topic: string,
+  difficulty: "Easy" | "Medium" | "Hard",
+  description: string,
+  language: "cpp" | "java" | "python",
+  testCases: {
+    input: string,
+    output: string
+  }[]
+}
+
+🔹 LOCAL CODE EXECUTION (CORE PART)
+Supported Languages (MVP)
+
+✅ C++
+
+✅ Java
+
+✅ Python
+
+Execution Strategy
+
+Use Node.js child_process:
+
+spawn("g++", ["solution.cpp"])
+spawn("java", ["Main"])
+spawn("python", ["solution.py"])
+
+Execution Rules
+
+Each test case:
+
+Pipe input via stdin
+
+Capture stdout
+
+Compare with expected output
+
+Trim whitespace before comparison
+
+Timeout after X seconds (e.g. 2s)
+
+Stop execution on first failure (contest-style)
+
+🔹 FILE RESPONSIBILITIES
+1️⃣ extension.ts
+Responsibilities
+
+Register commands:
+
+dsaRoom.createRoom
+
+dsaRoom.joinRoom
+
+dsaRoom.runCode
+
+Manage Webview
+
+Handle execution requests
+
+Send verdicts back to Webview
+
+2️⃣ commands/createRoom.ts
+Responsibilities
+
+Create contest room
+
+Select mock questions
+
+Send question data to Webview
+
+Publish session start via Ably
+
+3️⃣ commands/joinRoom.ts
+Responsibilities
+
+Join contest room
+
+Sync contest state
+
+Receive active question
+
+4️⃣ webview/index.html
+UI Must Include
+
+Question description
+
+Code language selector
+
+Run Code button
+
+Test case result panel
+
+Verdict banner (Accepted / WA / RE)
+
+5️⃣ webview/app.js
+Responsibilities
+
+Send RUN_CODE request to extension
+
+Display:
+
+Per-testcase result
+
+Final verdict
+
+Disable run button while executing
+
+🔹 MESSAGE CONTRACT (IMPORTANT)
+Webview → Extension
+{
+  type: "RUN_CODE",
+  payload: {
+    language: "cpp",
+    code: "user solution code",
+    testCases: [...]
+  }
+}
+
+Extension → Webview
+{
+  type: "RUN_RESULT",
+  payload: {
+    verdict: "Accepted",
+    results: [
+      { test: 1, status: "Passed" },
+      { test: 2, status: "Wrong Answer" }
+    ]
+  }
+}
+
+🔹 EXECUTION SAFETY
+
+Run code in temp directory
+
+Delete files after execution
+
+Enforce timeouts
+
+Never execute shell commands from Webview directly
+
+🔹 CONTEST BEHAVIOR
+
+Timer visible in UI
+
+Submissions allowed until timer ends
+
+After timer ends:
+
+Run disabled
+
+Session marked complete
+
+🔹 BACKEND SWAP READY
+
+Later:
+
+Replace local execution with:
+
+POST /submit
+
+
+Keep same message contract
+
+No Webview changes needed
+
+🔹 EXPECTED OUTPUT
+
+Contest-style VS Code extension
+
+Local code execution & judging
+
+Mock questions + test cases
+
+Clean UI
+
+Backend-ready architecture
+
+🔥 IMPORTANT NOTE
+
+This extension behaves like a mini Codeforces contest inside VS Code.

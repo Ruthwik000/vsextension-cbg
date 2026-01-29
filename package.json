@@ -1,0 +1,50 @@
+{
+  "name": "dsa-contest-rooms",
+  "displayName": "DSA Contest Rooms",
+  "description": "Contest-style collaborative DSA practice with mock judge",
+  "version": "0.0.3",
+  "publisher": "dsa-publisher",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/dsa-contest-rooms"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dsaRoom.createRoom",
+        "title": "DSA: Create Contest Room"
+      },
+      {
+        "command": "dsaRoom.joinRoom",
+        "title": "DSA: Join Contest Room"
+      },
+      {
+        "command": "dsaRoom.runCode",
+        "title": "DSA: Run Code"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^18.x",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^3.7.1",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "ably": "^1.2.48",
+    "dotenv": "^17.2.3"
+  }
+}
